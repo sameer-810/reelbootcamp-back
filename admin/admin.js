@@ -274,6 +274,21 @@ async function openPayment(paymentId) {
 const MULTILINE = new Set(['CONFIRMED_BENEFITS', 'CONFIRMED_DELIVERABLES', 'JOINING_INSTRUCTIONS']);
 const LISTS = new Set(['CONFIRMED_BENEFITS', 'CONFIRMED_DELIVERABLES']);
 const SOURCE = { admin: 'Set here', environment: 'From server environment', unset: 'Not set' };
+const LEARNING_MODES = ['Online (live)', 'Online (recorded)', 'In person', 'Hybrid (online + in person)'];
+
+// Registration close time: the picker works in India time (IST, UTC+05:30); the server stores ISO 8601.
+const IST_MS = 5.5 * 3600 * 1000;
+const isoToIstInput = (iso) => {
+  const t = Date.parse(iso ?? '');
+  return Number.isNaN(t) ? '' : new Date(t + IST_MS).toISOString().slice(0, 16);
+};
+const istInputToIso = (v) => (v ? `${v}:00+05:30` : '');
+
+/** Builds a <select>. A saved value that is not in the list is kept as an extra option, so it is never lost. */
+function selectControl(id, value, options, disabled) {
+  const all = value && !options.some(([v]) => v === value) ? [...options, [value, `${value} (current)`]] : options;
+  return h('select', { id, disabled }, all.map(([v, t]) => h('option', { value: v, selected: value === v, text: t })));
+}
 
 async function renderBootcamp(root) {
   const d = await api('/api/admin/bootcamp');
@@ -281,11 +296,17 @@ async function renderBootcamp(root) {
   const inputs = new Map();
   const fieldEls = d.fields.map((f) => {
     const id = `set-${f.name}`;
-    const value = LISTS.has(f.name) ? f.value.split('|').join('\n') : f.value;
+    let value = LISTS.has(f.name) ? f.value.split('|').join('\n') : f.value;
     let control;
     if (f.name === 'REGISTRATION_STATUS') {
-      control = h('select', { id, disabled: !editable }, [['', 'Automatic (open when a fee is set)'], ['closed', 'Closed'], ['upcoming', 'Upcoming'], ['waitlist', 'Waitlist']]
-        .map(([v, t]) => h('option', { value: v, selected: value === v, text: t })));
+      control = selectControl(id, value, [['', 'Automatic (open when a fee is set)'], ['closed', 'Closed'], ['upcoming', 'Upcoming'], ['waitlist', 'Waitlist']], !editable);
+    } else if (f.name === 'LEARNING_MODE') {
+      control = selectControl(id, value, [['', 'Not set (hidden on the website)'], ...LEARNING_MODES.map((m) => [m, m])], !editable);
+    } else if (f.name === 'START_DATE') {
+      control = h('input', { id, type: 'date', value, disabled: !editable });
+    } else if (f.name === 'REGISTRATION_CLOSES_AT') {
+      value = isoToIstInput(value);
+      control = h('input', { id, type: 'datetime-local', value, disabled: !editable });
     } else if (MULTILINE.has(f.name)) {
       control = h('textarea', { id, disabled: !editable, placeholder: LISTS.has(f.name) ? 'One item per line' : '' });
       control.value = value;
@@ -294,7 +315,8 @@ async function renderBootcamp(root) {
     }
     inputs.set(f.name, { control, initial: value });
     const err = h('p.field-err', { 'data-err': f.name });
-    const hint = f.name.endsWith('_PAISE') ? h('span.field-src', { text: ' ₹1 = 100 paise' }) : null;
+    const hint = f.name.endsWith('_PAISE') ? h('span.field-src', { text: ' ₹1 = 100 paise' })
+      : f.name === 'REGISTRATION_CLOSES_AT' ? h('span.field-src', { text: ' India time (IST)' }) : null;
     return h('div', {},
       h('label', { for: id }, f.label, hint, ' ', h('span.field-src', { text: `· ${SOURCE[f.source]}` })),
       h('div.field-row', {}, control,
@@ -324,7 +346,9 @@ async function renderBootcamp(root) {
       const patch = {};
       for (const [name, { control, initial }] of inputs) {
         if (control.value === initial) continue;
-        patch[name] = LISTS.has(name) ? control.value.split('\n').map((s) => s.trim()).filter(Boolean) : control.value;
+        patch[name] = LISTS.has(name) ? control.value.split('\n').map((s) => s.trim()).filter(Boolean)
+          : name === 'REGISTRATION_CLOSES_AT' ? istInputToIso(control.value)
+          : control.value;
       }
       if (!Object.keys(patch).length) return toast('Nothing changed.');
       save(patch);
