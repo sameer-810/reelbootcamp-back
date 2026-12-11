@@ -1,0 +1,23 @@
+{
+  "buildCommand": null,
+  "framework": null,
+  "functions": {
+    "api/index.mjs": {
+      "includeFiles": "admin/**"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": "/api/index.mjs"
+    },
+    {
+      "source": "/admin",
+      "destination": "/api/index.mjs"
+    },
+    {
+      "source": "/admin/(.*)",
+      "destination": "/api/index.mjs"
+    }
+  ]
+}

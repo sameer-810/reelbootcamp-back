@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>Admin | NF Skills Reel Bootcamp</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230B0B0C'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23C9A45F'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/admin/admin.css">
+  <script type="module" src="/admin/admin.js"></script>
+</head>
+<body>
+  <!-- sign in -->
+  <main class="login" data-view="login" hidden>
+    <form class="login__card" data-login novalidate>
+      <p class="brand">NF Skills <span>Reel Bootcamp · Admin</span></p>
+      <h1>Sign in</h1>
+      <label>Email <input name="email" type="email" autocomplete="username" required></label>
+      <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+      <p class="err" role="alert" data-login-err></p>
+      <button class="btn btn--primary" type="submit">Sign in</button>
+      <p class="hint">Admin accounts are created by the site owner on the server. There is no sign-up.</p>
+    </form>
+  </main>
+
+  <!-- app -->
+  <div class="app" data-view="app" hidden>
+    <aside class="side">
+      <p class="brand">NF Skills <span>Reel Bootcamp · Admin</span></p>
+      <nav aria-label="Admin">
+        <a href="#overview" data-nav="overview">Overview</a>
+        <a href="#registrations" data-nav="registrations">Registrations</a>
+        <a href="#payments" data-nav="payments">Payments</a>
+        <a href="#bootcamp" data-nav="bootcamp">Bootcamp settings</a>
+        <a href="#audit" data-nav="audit" data-role="admin">Audit log</a>
+      </nav>
+      <div class="side__foot">
+        <p><strong data-me-name></strong><br><span data-me-role></span></p>
+        <button class="btn btn--ghost btn--sm" type="button" data-logout>Sign out</button>
+      </div>
+    </aside>
+    <main class="main" id="main">
+      <div class="toast" role="status" aria-live="polite" data-toast hidden></div>
+      <section data-page="overview" hidden></section>
+      <section data-page="registrations" hidden></section>
+      <section data-page="payments" hidden></section>
+      <section data-page="bootcamp" hidden></section>
+      <section data-page="audit" hidden></section>
+    </main>
+  </div>
+
+  <dialog class="drawer" data-drawer aria-labelledby="drawer-title">
+    <div class="drawer__head"><h2 id="drawer-title" data-drawer-title></h2><button class="btn btn--ghost btn--sm" type="button" data-close>Close</button></div>
+    <div class="drawer__body" data-drawer-body></div>
+  </dialog>
+</body>
+</html>

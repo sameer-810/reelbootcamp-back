@@ -1,0 +1,23 @@
+# Render blueprint for the API. Secrets are marked sync:false so they are entered in the dashboard, never committed.
+services:
+  - type: web
+    name: nfskills-reel-bootcamp-api
+    runtime: node
+    buildCommand: npm install --omit=dev
+    startCommand: node src/server.mjs
+    healthCheckPath: /api/health
+    envVars:
+      - { key: NODE_ENV, value: production }
+      - { key: TRUST_PROXY, value: "1" }
+      - { key: FRONTEND_ORIGIN, sync: false }
+      - { key: RAZORPAY_KEY_ID, sync: false }
+      - { key: RAZORPAY_KEY_SECRET, sync: false }
+      - { key: RAZORPAY_WEBHOOK_SECRET, sync: false }
+      - { key: SESSION_SECRET, generateValue: true }
+      - { key: SHEET_WEBHOOK_URL, sync: false }
+      - { key: SHEET_WEBHOOK_SECRET, sync: false }
+      - { key: WHATSAPP_GROUP_URL, sync: false }
+      - { key: PROGRAM_FEE_PAISE, sync: false }
+      # Admin dashboard storage (MongoDB Atlas). Without it /admin returns 503; payments keep working.
+      - { key: MONGODB_URI, sync: false }
+      - { key: MONGODB_DB, value: nfskills_reels }
