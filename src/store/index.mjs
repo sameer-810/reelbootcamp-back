@@ -160,7 +160,11 @@ export async function requireStore() {
     console.error('Database unavailable:', error.message);
     return null;
   });
-  if (!s) throw new HttpError(503, 'The admin area needs a database. Set MONGODB_URI on the server.');
+  if (!s) {
+    throw new HttpError(503, process.env.MONGODB_URI
+      ? 'The database is not reachable right now. Check MONGODB_URI and the database network access list, then try again.'
+      : 'The admin area needs a database. Set MONGODB_URI on the server.');
+  }
   return s;
 }
 

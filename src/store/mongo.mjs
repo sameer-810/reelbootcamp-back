@@ -61,9 +61,18 @@ export async function mongoStore(uri, dbName) {
     },
     async upsert(name, _id, set = {}, setOnInsert = {}) {
       const onInsert = Object.fromEntries(Object.entries(setOnInsert).filter(([k]) => !(k in set)));
-      const update = { $set: set };
+      const update = {};
+      if (Object.keys(set).length) update.$set = set; // MongoDB rejects an empty $set
       if (Object.keys(onInsert).length) update.$setOnInsert = onInsert;
-      return col(name).findOneAndUpdate({ _id }, update, { upsert: true, returnDocument: 'after' });
+      if (!Object.keys(update).length) update.$setOnInsert = { _id };
+      const run = () => col(name).findOneAndUpdate({ _id }, update, { upsert: true, returnDocument: 'after' });
+      try {
+        return await run();
+      } catch (error) {
+        // Two concurrent upserts of a new _id: one inserts, the other hits a duplicate key. Retrying updates it.
+        if (error.code === 11000) return run();
+        throw error;
+      }
     },
     get: (name, _id) => col(name).findOne({ _id }),
     findOne: (name, where) => col(name).findOne(toFilter(where)),
