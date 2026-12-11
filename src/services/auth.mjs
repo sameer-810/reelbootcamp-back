@@ -98,10 +98,20 @@ export function readCookie(req, name = COOKIE) {
 }
 
 /** Same-origin check for state-changing admin requests (in addition to SameSite=Strict and the CSRF token). */
+// Cross-site request check. Browsers set Sec-Fetch-Site themselves (page scripts cannot change it),
+// so it is the primary signal. Older browsers fall back to comparing the Origin host with the Host
+// header; the scheme is ignored because behind a TLS-terminating proxy (Render) the server itself
+// is reached over plain http. Non-browser clients send neither header and are not a CSRF vector.
 function sameOrigin(req) {
+  const site = req.headers.get('sec-fetch-site');
+  if (site) return site === 'same-origin' || site === 'none';
   const origin = req.headers.get('origin');
-  if (!origin) return req.headers.get('sec-fetch-site') !== 'cross-site';
-  return origin === new URL(req.url).origin;
+  if (!origin) return true;
+  try {
+    return new URL(origin).host === new URL(req.url).host;
+  } catch {
+    return false;
+  }
 }
 
 export function assertSameOrigin(req) {

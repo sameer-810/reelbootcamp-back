@@ -261,3 +261,19 @@ test('the dashboard page is served same-origin with a strict CSP', async () => {
   assert.equal((await api('GET', '/admin/admin.js')).status, 200);
   assert.equal((await api('GET', '/admin/../src/app.mjs')).status, 404);
 });
+
+test('login works behind a TLS proxy (https Origin, http server URL) and still blocks cross-site requests', async () => {
+  const creds = { email: 'owner@nfskills.test', password: PASSWORD };
+  // Render: the browser is on https://api.test, the server only sees http://api.test.
+  const proxied = await api('POST', '/api/admin/login', creds, { Origin: 'https://api.test', 'Sec-Fetch-Site': 'same-origin' });
+  assert.equal(proxied.status, 200, proxied.body.message);
+  const noFetchMeta = await api('POST', '/api/admin/login', creds, { Origin: 'https://api.test' });
+  assert.equal(noFetchMeta.status, 200, noFetchMeta.body.message);
+
+  const crossSite = await api('POST', '/api/admin/login', creds, { Origin: 'https://evil.test', 'Sec-Fetch-Site': 'cross-site' });
+  assert.equal(crossSite.status, 403);
+  const sameSite = await api('POST', '/api/admin/login', creds, { Origin: 'https://reels.test', 'Sec-Fetch-Site': 'same-site' });
+  assert.equal(sameSite.status, 403);
+  const oldBrowser = await api('POST', '/api/admin/login', creds, { Origin: 'https://evil.test' });
+  assert.equal(oldBrowser.status, 403);
+});

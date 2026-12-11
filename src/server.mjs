@@ -22,7 +22,7 @@ const server = createServer(async (incoming, outgoing) => {
     }
     const host = incoming.headers.host ?? `localhost:${PORT}`;
     // Behind a TLS-terminating proxy the public scheme matters: admin same-origin checks compare it.
-    const proto = process.env.TRUST_PROXY === '1' && incoming.headers['x-forwarded-proto'] === 'https' ? 'https' : 'http';
+    const proto = process.env.TRUST_PROXY === '1' && String(incoming.headers['x-forwarded-proto'] ?? '').split(',')[0].trim() === 'https' ? 'https' : 'http';
     const req = new Request(`${proto}://${host}${incoming.url}`, {
       method: incoming.method,
       headers: Object.entries(incoming.headers).flatMap(([k, v]) => (Array.isArray(v) ? v.map((x) => [k, x]) : [[k, v]])),
