@@ -2,7 +2,7 @@
 
 Node 20+ and no required dependencies. It handles registration validation, Razorpay orders and verification, the webhook, the success-page status, PDF invoices, the Google Sheet sync and the admin dashboard (`/admin`). The only optional dependency is the `mongodb` driver, used once `MONGODB_URI` is set.
 
-Razorpay is the system of record. The participant's details are stored in the notes of the Razorpay order. A registration only exists once Razorpay reports the payment as **captured**, for the exact order amount, in INR, on an order created for this program (`notes.program = reel-5day`). Every confirmation, invoice and WhatsApp link goes through that one check.
+Razorpay is the system of record. The participant's details are stored in the notes of the Razorpay order. A registration only exists once Razorpay reports the payment as **captured**, for the exact order amount, in INR, on an order created for this program (`notes.program = reel-5day`). Every confirmation, invoice and set of joining instructions goes through that one check.
 
 ## Run locally
 
@@ -136,4 +136,4 @@ All require a signed-in admin. ✱ = `admin` role only.
 
 **Reconcile never marks a payment as paid by hand.** It asks Razorpay again and records what Razorpay reports: confirmed, processing, failed or refunded. A payment stays unconfirmed unless Razorpay reports it as captured, for the exact amount and for this program.
 
-**Settings** override the matching `.env` values: name, start date, timings, hours, mode, fee, original price, benefits, deliverables, registration status and close time, support contacts and joining instructions. Every server instance picks up a change within 30 seconds. "Reset" goes back to the `.env` value. Secrets, keys and the WhatsApp link can only be set in the environment.
+**Settings** override the matching `.env` values: name, start date, timings, hours, mode, fee, original price, benefits, deliverables, registration status and close time, support contacts and joining instructions. Every server instance picks up a change within 30 seconds. "Reset" goes back to the `.env` value. Secrets and keys can only be set in the environment.

@@ -150,12 +150,14 @@ test('successful payment: confirmation, invoice and sheet row all come from the 
   const verified = await verify(created.body.data.orderId, payment.id);
   assert.equal(verified.status, 200);
   assert.equal(verified.body.data.state, 'confirmed');
-  assert.equal(JSON.stringify(verified.body).includes('chat.whatsapp.com'), false, 'group link is only served by the status endpoint');
+  assert.equal(JSON.stringify(verified.body).includes('chat.whatsapp.com'), false, 'the WhatsApp group link feature was removed');
 
   const s = await status(payment.id, verified.body.data.token);
   assert.equal(s.body.data.state, 'confirmed');
   assert.equal(s.body.data.participantName, 'Asha Rao');
-  assert.equal(s.body.data.joining.groupUrl, 'https://chat.whatsapp.com/testinvite');
+  // The WhatsApp group link was removed: even if WHATSAPP_GROUP_URL is still set on a host, it is never sent.
+  assert.equal(JSON.stringify(s.body).includes('chat.whatsapp.com'), false);
+  assert.deepEqual(Object.keys(s.body.data.joining), ['instructions']);
 
   const pdf = await api('GET', `/api/invoices/${payment.id}?token=${verified.body.data.token}`);
   assert.equal(pdf.status, 200);

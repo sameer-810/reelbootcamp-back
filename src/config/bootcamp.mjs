@@ -24,10 +24,6 @@ const percent = (name) => {
   const value = Number(raw);
   return raw !== null && Number.isFinite(value) && value >= 0 && value <= 50 ? value : 0;
 };
-const httpsUrl = (name) => {
-  const value = text(name);
-  return value && /^https:\/\/[^\s]+$/.test(value) ? value : null;
-};
 
 /** Fee before tax, the tax, and the payable total, all in integer paise. null when no fee is approved. */
 export function pricing() {
@@ -111,6 +107,5 @@ export function publicBootcamp() {
 export function privateJoining() {
   return {
     instructions: text('JOINING_INSTRUCTIONS'),
-    groupUrl: httpsUrl('WHATSAPP_GROUP_URL'),
   };
 }

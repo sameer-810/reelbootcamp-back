@@ -2,7 +2,7 @@
 // removing an override falls back to the environment again. Values are kept in the same string format as
 // the environment (lists joined with "|"), so config/bootcamp.mjs reads both the same way.
 //
-// Secrets (Razorpay keys, the WhatsApp group link, sheet credentials) are deliberately NOT editable here.
+// Secrets (Razorpay keys, sheet credentials) are deliberately NOT editable here.
 import { MAX_AMOUNT_PAISE, MIN_AMOUNT_PAISE, PROGRAM_SLUG } from './constants.mjs';
 import { store } from '../store/index.mjs';
 

@@ -318,7 +318,7 @@ async function renderBootcamp(root) {
   fill(root, 
     h('div.head', {}, h('div', {}, h('h1', { text: 'Bootcamp settings' }),
       h('p.muted', { text: fee ? `Participants pay ${inr(fee.totalPaise)}${fee.taxPaise ? ` (incl. ${fee.taxLabel} ${fee.taxPercent}%)` : ''}. Registration: ${d.effective.registration.status}.` : 'No fee set: payments are off.' }))),
-    h('p.notice', { text: 'Only publish confirmed facts. Empty fields stay hidden on the website. Razorpay keys, the WhatsApp group link and tax are managed in the server environment, not here.' }),
+    h('p.notice', { text: 'Only publish confirmed facts. Empty fields stay hidden on the website. Razorpay keys and tax are managed in the server environment, not here.' }),
     h('form.settings', { onsubmit: (e) => {
       e.preventDefault();
       const patch = {};

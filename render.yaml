@@ -16,7 +16,6 @@ services:
       - { key: SESSION_SECRET, generateValue: true }
       - { key: SHEET_WEBHOOK_URL, sync: false }
       - { key: SHEET_WEBHOOK_SECRET, sync: false }
-      - { key: WHATSAPP_GROUP_URL, sync: false }
       - { key: PROGRAM_FEE_PAISE, sync: false }
       # Admin dashboard storage (MongoDB Atlas). Without it /admin returns 503; payments keep working.
       - { key: MONGODB_URI, sync: false }
