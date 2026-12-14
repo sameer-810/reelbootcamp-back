@@ -58,7 +58,9 @@ The webhook makes registration reliable. If the participant closes the browser a
 3. Set `SECRET` in the script to a long random value, and use the same value for `SHEET_WEBHOOK_SECRET`.
 4. Choose **Deploy → New deployment → Web app**. Set "Execute as: Me" and "Who has access: Anyone". Put the `/exec` URL in `SHEET_WEBHOOK_URL`.
 
-The script removes duplicates by payment ID, so retries never add a second row.
+Each valid checkout submission adds a row to **Registration Attempts**, including the student’s contact details, submission time, order ID when available, and whether checkout could open. Students who leave checkout before paying appear here. Verified payments appear in the original participant tab and are deduplicated by payment ID. Match the tabs by Razorpay order ID.
+
+For an existing deployment, update the Apps Script web app to a new version with the revised receiver. Set both webhook variables on the backend host and restart or redeploy the backend. Attempt logging is best effort during a Sheets outage. Verified payments can be delivered again by the Razorpay webhook.
 
 ## Deploy
 

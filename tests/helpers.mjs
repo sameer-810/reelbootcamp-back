@@ -35,7 +35,8 @@ export function setup(extraEnv = {}) {
   globalThis.fetch = async (url, init = {}) => {
     if (url === SHEET_URL) {
       if (state.sheetDown) throw new Error('sheet offline');
-      const { paymentId, row } = JSON.parse(init.body);
+      const { paymentId, row, attempt } = JSON.parse(init.body);
+      if (attempt) return reply(200, { ok: true });
       if (!state.sheet.has(paymentId)) state.sheet.set(paymentId, row);
       return reply(200, { ok: true });
     }

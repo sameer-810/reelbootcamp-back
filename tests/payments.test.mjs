@@ -20,11 +20,12 @@ const participant = {
   acceptTerms: true, acknowledgePrivacy: true, marketingConsent: false,
 };
 
-let orders; let payments; let sheet; let sheetDown; let razorpayDown;
+let orders; let payments; let sheet; let attempts; let sheetDown; let razorpayDown;
 const reply = (status, body) => Response.json(body, { status });
 
 beforeEach(() => {
   resetRateLimits(); resetStore(); resetSettings();
+  attempts = [];
   process.env.STORE = 'memory';
   orders = new Map(); payments = new Map(); sheet = new Map(); sheetDown = false; razorpayDown = false;
   for (const key of ['TEST_AMOUNT_PAISE', 'REGISTRATION_CLOSES_AT', 'REGISTRATION_STATUS', 'TAX_PERCENT', 'BUSINESS_GSTIN', 'NODE_ENV', 'ORIGINAL_PRICE_PAISE']) delete process.env[key];
@@ -37,8 +38,12 @@ beforeEach(() => {
   globalThis.fetch = async (url, init = {}) => {
     if (url === SHEET_URL) {
       if (sheetDown) throw new Error('sheet offline');
-      const { secret, paymentId, row } = JSON.parse(init.body);
+      const { secret, paymentId, row, attempt } = JSON.parse(init.body);
       assert.equal(secret, 'sheet_secret');
+      if (attempt) {
+        attempts.push(attempt);
+        return reply(200, { ok: true });
+      }
       if (!sheet.has(paymentId)) sheet.set(paymentId, row);
       return reply(200, { ok: true });
     }
@@ -85,6 +90,18 @@ const api = async (method, path, body, headers = {}) => {
   return { status: res.status, headers: res.headers, body: type.includes('json') ? await res.json() : Buffer.from(await res.arrayBuffer()) };
 };
 const order = (details = participant) => api('POST', '/api/payments/create-order', details);
+
+test('valid checkout submissions reach the attempts tab even when order creation fails', async () => {
+  const opened = await order();
+  assert.equal(opened.status, 201);
+  razorpayDown = true;
+  assert.ok((await order()).status >= 500);
+  assert.equal(attempts.length, 2);
+  assert.deepEqual(attempts[0].slice(1, 4), ['Asha Rao', 'asha@example.com', participant.phone]);
+  assert.deepEqual(attempts[0].slice(-2), [opened.body.data.orderId, 'CHECKOUT READY']);
+  assert.deepEqual(attempts[1].slice(-2), ['', 'CHECKOUT UNAVAILABLE']);
+  assert.equal(sheet.size, 0);
+});
 
 function pay(orderId, overrides = {}) {
   const id = `pay_fake${payments.size}abcdef`;

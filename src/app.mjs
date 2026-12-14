@@ -9,6 +9,7 @@ import {
   createOrder, findRegistration, handleWebhook, invoiceRecord, registrationStatus, verifyPayment,
 } from './services/payments.mjs';
 import { parseRegistration } from './services/registration.mjs';
+import { recordSheetAttempt } from './services/sheets.mjs';
 import { HttpError, json, readJson } from './utils/http.mjs';
 
 const paymentsConfigured = () => Boolean(process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET);
@@ -34,9 +35,15 @@ async function route(req, url, ip) {
   }
 
   if (key === 'POST /api/payments/create-order') {
-    requirePayments();
     const reg = parseRegistration(await readJson(req));
-    const order = await createOrder(reg);
+    const submittedAt = new Date().toISOString();
+    let order;
+    try {
+      requirePayments();
+      order = await createOrder(reg);
+    } finally {
+      await recordSheetAttempt(reg, submittedAt, order?.id);
+    }
     return json(201, 'Order created.', {
       keyId: process.env.RAZORPAY_KEY_ID,
       orderId: order.id,

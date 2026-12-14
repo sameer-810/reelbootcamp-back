@@ -8,6 +8,9 @@ const HEADERS = [
   'Razorpay Order ID', 'Razorpay Payment ID', 'Payment Date', 'Invoice Number', 'Registration Status', 'Marketing Consent',
 ];
 const PAYMENT_ID_COLUMN = 13; // "Razorpay Payment ID": one row per payment, ever.
+const ATTEMPT_TAB = 'Registration Attempts';
+const ATTEMPT_HEADERS = ['Submitted At (UTC)', 'Full Name', 'Email', 'Mobile Number', 'Occupation',
+  'Content Creation Experience', 'Reason for Joining', 'Marketing Consent', 'Razorpay Order ID', 'Checkout Status'];
 
 function reply(result) {
   return ContentService.createTextOutput(JSON.stringify(result)).setMimeType(ContentService.MimeType.JSON);
@@ -16,11 +19,19 @@ function reply(result) {
 function doPost(event) {
   const lock = LockService.getScriptLock();
   try {
-    const { secret, paymentId, row } = JSON.parse(event.postData.contents);
-    if (secret !== SECRET) return reply({ ok: false, error: 'unauthorized' });
+    const { secret, paymentId, row, attempt } = JSON.parse(event.postData.contents);
+    if (SECRET === 'PASTE_SHEET_WEBHOOK_SECRET_HERE' || !secret || secret !== SECRET) return reply({ ok: false, error: 'unauthorized' });
+    const book = SpreadsheetApp.openById('1FPAb_30fy7yYLrBdHXRi_BagbDReV5ZjnESBugozFQA');
+    if (Array.isArray(attempt) && attempt.length === ATTEMPT_HEADERS.length) {
+      lock.waitLock(3000);
+      const attempts = book.getSheetByName(ATTEMPT_TAB) || book.insertSheet(ATTEMPT_TAB);
+      if (!attempts.getLastRow()) attempts.appendRow(ATTEMPT_HEADERS);
+      attempts.appendRow(attempt.map(value => value == null || value === '' ? '' : "'" + value));
+      return reply({ ok: true });
+    }
     if (!Array.isArray(row) || row.length !== HEADERS.length) return reply({ ok: false, error: 'bad row' });
     lock.waitLock(3000);
-    const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
+    const sheet = book.getSheets().find(tab => tab.getName() !== ATTEMPT_TAB) || book.insertSheet('Registrations');
     if (sheet.getLastRow() === 0) sheet.appendRow(HEADERS);
     const ids = sheet.getRange(1, PAYMENT_ID_COLUMN, sheet.getLastRow()).getDisplayValues().flat();
     if (ids.includes(paymentId)) return reply({ ok: true, duplicate: true });
